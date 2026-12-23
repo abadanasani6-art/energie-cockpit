@@ -15,7 +15,7 @@ try{localStorage.setItem(N,k)}catch{}history.replaceState(null,'',location.pathn
 const ask=t=>{$('m').textContent=t;$('f').hidden=false};
 const go=k=>open_(k).catch(()=>ask('Der Zugangscode passt nicht oder die Verbindung fehlt.'));
 $('f').addEventListener('submit',e=>{e.preventDefault();go($('k').value.trim().replace(/^.*#k=/,''))});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator){const w=navigator.serviceWorker,alt=!!w.controller;let n=0;w.addEventListener('controllerchange',()=>{if(alt&&!n++)location.reload()});w.register('sw.js',{updateViaCache:'none'})}
 const h=location.hash.match(/^#k=([\w-]+)/)?.[1]||get();h?go(h):ask('Diese App ist privat.');
 }
 </script></body></html>
