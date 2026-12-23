@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Energie-Cockpit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b659c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b659c;color:#fff;font:17px/1.5 system-ui,sans-serif;text-align:center}main{padding:24px;max-width:360px}img{width:112px;border-radius:26px}input,button{font:inherit;width:100%;min-height:48px;border-radius:12px;border:0;padding:0 14px;margin-top:12px;box-sizing:border-box}button{background:#fff;color:#0b659c;font-weight:700}[hidden]{display:none}</style></head>
+<body><main><img src="icon-512.png" alt=""><h1>Energie-Cockpit</h1><p id="m">Wird geöffnet …</p><form id="f" hidden><label for="k">Persönlichen Link oder Zugangscode einfügen<br><span lang="ar" dir="rtl">ألصق رابطك الشخصي أو رمز الدخول</span></label><input id="k" autocomplete="off"><button>Öffnen</button></form></main>
+<script>
+{
+const $=i=>document.getElementById(i),N='energie-cockpit-k',b=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const get=()=>{try{return localStorage.getItem(N)}catch{return null}};
+async function open_(k){const r=await fetch('app.bin');if(!r.ok)throw 0;const d=new Uint8Array(await r.arrayBuffer());
+const key=await crypto.subtle.importKey('raw',b(k),'AES-GCM',false,['decrypt']);const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12));
+const o=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+try{localStorage.setItem(N,k)}catch{}history.replaceState(null,'',location.pathname+(/^#k=/.test(location.hash)?'':location.hash));window.__csv=o.csv;document.open();document.write(o.html);document.close()}
+const ask=t=>{$('m').textContent=t;$('f').hidden=false};
+const go=k=>open_(k).catch(()=>ask('Der Zugangscode passt nicht oder die Verbindung fehlt.'));
+$('f').addEventListener('submit',e=>{e.preventDefault();go($('k').value.trim().replace(/^.*#k=/,''))});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+const h=location.hash.match(/^#k=([\w-]+)/)?.[1]||get();h?go(h):ask('Diese App ist privat.');
+}
+</script></body></html>
