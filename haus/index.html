@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Mein Haus</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0d2b4c"><meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="Mein Haus"><meta property="og:description" content="Ein Rundgang durch Ihr Haus, von außen und von innen."><meta property="og:image" content="https://abadanasani6-art.github.io/energie-cockpit/haus/karte.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta property="og:locale" content="de_DE">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mein Haus">
+<style>html{background:#0d2b4c}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:linear-gradient(#0d2b4c,#12668f 75%,#0d85b2);color:#fff;font:18px/1.5 system-ui,-apple-system,sans-serif;text-align:center}main{padding:24px;width:min(340px,86vw)}img{width:120px;height:120px;border-radius:28px;box-shadow:0 8px 30px #0005}h1{font:500 40px/1.1 Georgia,serif;margin:22px 0 20px}#b{height:6px;border-radius:3px;background:#ffffff38;overflow:hidden}#b i{display:block;height:100%;width:3%;background:#fff;border-radius:3px;transition:width .25s}#m{margin:14px 0 0;min-height:3em}button{font:inherit;font-weight:700;min-height:50px;padding:0 26px;border:0;border-radius:25px;background:#fff;color:#0d2b4c;margin-top:6px}[hidden]{display:none!important}</style></head>
+<body><main><img src="icon-512.png" alt=""><h1>Mein Haus</h1><div id="b"><i></i></div><p id="m">Einen Moment, Ihr Haus wird geladen.</p><button id="n" hidden>Noch einmal versuchen</button></main>
+<script>
+{
+const $=i=>document.getElementById(i),N='mein-haus-k',G=1718407,ab=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const alt=()=>{try{return localStorage.getItem(N)}catch(e){return null}},bal=p=>{document.querySelector('#b i').style.width=Math.max(3,p*100)+'%'};
+const aus=t=>{$('b').hidden=true;$('m').textContent=t;$('n').hidden=false};$('n').onclick=()=>location.reload();
+async function laden(){const r=await fetch('app.bin');if(!r.ok)throw Error('netz');if(!r.body||!r.body.getReader)return new Uint8Array(await r.arrayBuffer());const l=r.body.getReader(),t=[];let n=0;for(;;){const{done,value}=await l.read();if(done)break;t.push(value);n+=value.length;bal(.92*Math.min(1,n/G))}const d=new Uint8Array(n);let o=0;for(const x of t){d.set(x,o);o+=x.length}return d}
+async function entpackt(z){if('DecompressionStream'in window)return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();await new Promise((a,b)=>{const s=document.createElement('script');s.src='entpacken.js';s.onload=a;s.onerror=()=>b(Error('netz'));document.head.append(s)});return new TextDecoder().decode(fflate.gunzipSync(new Uint8Array(z)))}
+async function los(k){let d;try{d=await laden()}catch(e){aus('Keine Verbindung. Bitte prüfen Sie das Internet.');return}
+let z;try{const s=await crypto.subtle.importKey('raw',ab(k),'AES-GCM',false,['decrypt']);z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},s,d.slice(12))}catch(e){aus('Der Link ist nicht vollständig. Bitte tippen Sie den ganzen Link in der Nachricht an.');return}
+try{const o=JSON.parse(await entpackt(z));bal(1);try{localStorage.setItem(N,k)}catch(e){}
+window.__csv=o.csv;window.__k=k;if(!/^#k=/.test(location.hash))history.replaceState(null,'','#k='+k);setTimeout(()=>{document.open();document.write(o.html);document.close()},60)}catch(e){aus('Das hat nicht geklappt. Bitte öffnen Sie den Link in Chrome oder Safari.')}}
+if('serviceWorker'in navigator){const w=navigator.serviceWorker,vor=!!w.controller;let n=0;w.addEventListener('controllerchange',()=>{if(vor&&!n++)location.reload()});w.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
+const h=(location.hash.match(/^#k=([\w-]+)/)||[])[1]||alt();if(h)los(h);else{aus('Bitte öffnen Sie den ganzen Link aus der Nachricht.');$('n').hidden=true}
+}
+</script></body></html>
