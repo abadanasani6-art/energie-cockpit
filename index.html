@@ -8,12 +8,13 @@
 {
 const $=i=>document.getElementById(i),N='energie-cockpit-k',b=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const get=()=>{try{return localStorage.getItem(N)}catch{return null}};
-const VV='39',jetzt=()=>new Promise(a=>{const t=setTimeout(()=>a(VV),1200);fetch('v.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{clearTimeout(t);a(j.v)}).catch(()=>{clearTimeout(t);a(VV)})});
-const hol=async(n,key)=>{const r=await fetch(n);if(!r.ok)throw 0;const d=new Uint8Array(await r.arrayBuffer());const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12));return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).json()};
+const VV='40',jetzt=()=>new Promise(a=>{const t=setTimeout(()=>a(VV),1200);fetch('v.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{clearTimeout(t);a(j.v)}).catch(()=>{clearTimeout(t);a(VV)})});
+const roh=async(n,key)=>{const r=await fetch(n);if(!r.ok)throw 0;const d=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12))};
+const hol=async(n,key)=>{const z=await roh(n,key);return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).json()};
 // gibt es eine neuere Fassung, wird sie zuerst geladen, damit das Haus nur einmal aufgebaut wird
 async function frisch(){const w=navigator.serviceWorker;if(!w||!w.controller||sessionStorage.getItem('ec_v')==VV)return;if(await jetzt()==VV)return;sessionStorage.setItem('ec_v',VV);$('m').innerHTML='Neue Fassung wird geladen …<br><span lang="ar" dir="rtl">عم ننزّل النسخة الجديدة …</span>';await new Promise(a=>{setTimeout(a,40000);w.addEventListener('controllerchange',a);w.getRegistration().then(r=>r&&r.update())});location.reload();await new Promise(()=>{})}
 async function open_(k){const key=await crypto.subtle.importKey('raw',b(k),'AES-GCM',false,['decrypt']),pf=frisch(),o=await hol('app.bin',key);await pf;
-try{localStorage.setItem(N,k)}catch{}history.replaceState(null,'',location.pathname+(/^#k=/.test(location.hash)?'':location.hash));const js=hol('haus3d.bin',key);js.catch(()=>{});window.__js=()=>js;window.__csv=o.csv;document.open();document.write(o.html);document.close()}
+try{localStorage.setItem(N,k)}catch{}history.replaceState(null,'',location.pathname+(/^#k=/.test(location.hash)?'':location.hash));const js=hol('haus3d.bin',key);js.catch(()=>{});window.__js=()=>js;window.__leuteLaden=()=>roh('leute.bin',key);window.__csv=o.csv;document.open();document.write(o.html);document.close()}
 const ask=t=>{$('m').textContent=t;$('f').hidden=false};
 const go=k=>open_(k).catch(()=>ask('Der Zugangscode passt nicht oder die Verbindung fehlt.'));
 $('f').addEventListener('submit',e=>{e.preventDefault();go($('k').value.trim().replace(/^.*#k=/,''))});
