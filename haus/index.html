@@ -7,10 +7,10 @@
 <body><main><img src="icon-512.png" alt=""><h1>Mein Haus</h1><div id="b"><i></i></div><p id="m">Einen Moment, Ihr Haus wird geladen.</p><button id="n" hidden>Noch einmal versuchen</button></main>
 <script>
 {
-const $=i=>document.getElementById(i),N='mein-haus-k',G=305836,ab=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const $=i=>document.getElementById(i),N='mein-haus-k',G=301425,ab=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const alt=()=>{try{return localStorage.getItem(N)}catch(e){return null}},bal=p=>{document.querySelector('#b i').style.width=Math.max(3,p*100)+'%'};
 const aus=t=>{$('b').hidden=true;$('m').textContent=t;$('n').hidden=false};$('n').onclick=()=>location.reload();
-const VV='44',jetzt=()=>new Promise(a=>{const t=setTimeout(()=>a(VV),1200);fetch('../v.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{clearTimeout(t);a(j.v)}).catch(()=>{clearTimeout(t);a(VV)})});
+const VV='45',jetzt=()=>new Promise(a=>{const t=setTimeout(()=>a(VV),1200);fetch('../v.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{clearTimeout(t);a(j.v)}).catch(()=>{clearTimeout(t);a(VV)})});
 async function frisch(){const w=navigator.serviceWorker;let q=null;try{q=sessionStorage.getItem('mh_v')}catch(e){}if(!w||!w.controller||q==VV)return;if(await jetzt()==VV)return;try{sessionStorage.setItem('mh_v',VV)}catch(e){}$('m').textContent='Eine neue Fassung wird geladen.';await new Promise(a=>{setTimeout(a,40000);w.addEventListener('controllerchange',a);w.getRegistration().then(r=>r&&r.update())});location.reload();await new Promise(()=>{})}
 async function laden(f,g){const r=await fetch(f);if(!r.ok)throw Error('netz');if(!g||!r.body||!r.body.getReader)return new Uint8Array(await r.arrayBuffer());const l=r.body.getReader(),t=[];let n=0;for(;;){const{done,value}=await l.read();if(done)break;t.push(value);n+=value.length;bal(.92*Math.min(1,n/g))}const d=new Uint8Array(n);let o=0;for(const x of t){d.set(x,o);o+=x.length}return d}
 const klar=async(d,k)=>{const s=await crypto.subtle.importKey('raw',ab(k),'AES-GCM',false,['decrypt']);return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},s,d.slice(12))};
@@ -18,7 +18,7 @@ async function entpackt(z){if('DecompressionStream'in window)return new Response
 async function los(k){let d;const pf=frisch();try{d=await laden('app.bin',G)}catch(e){aus('Keine Verbindung. Bitte prüfen Sie das Internet.');return}
 let z;try{z=await klar(d,k)}catch(e){aus('Der Link ist nicht vollständig. Bitte tippen Sie den ganzen Link in der Nachricht an.');return}
 try{const o=JSON.parse(await entpackt(z));bal(1);try{localStorage.setItem(N,k)}catch(e){}
-await pf;const js=laden('haus3d.bin').then(d=>klar(d,k)).then(entpackt).then(JSON.parse);js.catch(()=>{});window.__js=()=>js;window.__leuteLaden=()=>laden('leute.bin').then(d=>klar(d,k));window.__csv=o.csv;window.__k=k;if(!/^#k=/.test(location.hash))history.replaceState(null,'','#k='+k);setTimeout(()=>{document.open();document.write(o.html);document.close()},60)}catch(e){aus('Das hat nicht geklappt. Bitte öffnen Sie den Link in Chrome oder Safari.')}}
+await pf;const js=laden('haus3d.bin').then(d=>klar(d,k)).then(entpackt).then(JSON.parse);js.catch(()=>{});window.__js=()=>js;window.__csv=o.csv;window.__k=k;if(!/^#k=/.test(location.hash))history.replaceState(null,'','#k='+k);setTimeout(()=>{document.open();document.write(o.html);document.close()},60)}catch(e){aus('Das hat nicht geklappt. Bitte öffnen Sie den Link in Chrome oder Safari.')}}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 const h=(location.hash.match(/^#k=([\w-]+)/)||[])[1]||alt();if(h)los(h);else{aus('Bitte öffnen Sie den ganzen Link aus der Nachricht.');$('n').hidden=true}
 }
