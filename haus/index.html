@@ -7,7 +7,7 @@
 <body><main><img src="icon-512.png" alt=""><h1>Mein Haus</h1><div id="b"><i></i></div><p id="m">Einen Moment, Ihr Haus wird geladen.</p><button id="n" hidden>Noch einmal versuchen</button></main>
 <script>
 {
-const $=i=>document.getElementById(i),N='mein-haus-k',G=2525914,ab=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const $=i=>document.getElementById(i),N='mein-haus-k',G=2525925,ab=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const alt=()=>{try{return localStorage.getItem(N)}catch(e){return null}},bal=p=>{document.querySelector('#b i').style.width=Math.max(3,p*100)+'%'};
 const aus=t=>{$('b').hidden=true;$('m').textContent=t;$('n').hidden=false};$('n').onclick=()=>location.reload();
 async function laden(){const r=await fetch('app.bin');if(!r.ok)throw Error('netz');if(!r.body||!r.body.getReader)return new Uint8Array(await r.arrayBuffer());const l=r.body.getReader(),t=[];let n=0;for(;;){const{done,value}=await l.read();if(done)break;t.push(value);n+=value.length;bal(.92*Math.min(1,n/G))}const d=new Uint8Array(n);let o=0;for(const x of t){d.set(x,o);o+=x.length}return d}
