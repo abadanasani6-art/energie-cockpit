@@ -8,7 +8,7 @@
 {
 const $=i=>document.getElementById(i),N='energie-cockpit-k',b=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const get=()=>{try{return localStorage.getItem(N)}catch{return null}};
-const VV='46',jetzt=()=>new Promise(a=>{const t=setTimeout(()=>a(VV),1200);fetch('v.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{clearTimeout(t);a(j.v)}).catch(()=>{clearTimeout(t);a(VV)})});
+const VV='47',jetzt=()=>new Promise(a=>{const t=setTimeout(()=>a(VV),1200);fetch('v.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{clearTimeout(t);a(j.v)}).catch(()=>{clearTimeout(t);a(VV)})});
 const roh=async(n,key)=>{const r=await fetch(n);if(!r.ok)throw 0;const d=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12))};
 const hol=async(n,key)=>{const z=await roh(n,key);return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).json()};
 // gibt es eine neuere Fassung, wird sie zuerst geladen, damit das Haus nur einmal aufgebaut wird
